@@ -178,7 +178,7 @@ function pgCover(){
     <h1 class="cv-title">Программалоо</h1>
     <p class="cv-sub">Кыргыз Республикасынын информатика мугалимдерин кайра даярдоо үчүн Python тили</p>
     <ul class="cv-stats"><li><b>5</b><span>лекция</span></li><li><b>2</b><span>практикалык сабак</span></li><li><b>6</b><span>тест</span></li><li><b>1</b><span>сынак</span></li></ul>
-    <p class="cv-act"><button class="btn cv-go" data-go="lec1">1-лекциядан баштоо →</button> <button class="btn cv-alt" data-go="passport">Курстун паспорты</button></p>
+    <p class="cv-act"><button class="btn cv-go" data-go="lec1">1-лекциядан баштоо →</button> <button class="btn cv-alt" data-go="passport">Курстун паспорты</button> <a class="btn cv-alt" href="materials/course_ky.pdf" download>⬇ Курсту жүктөп алуу (PDF)</a></p>
     <p class="cv-au">Д. Э. Канетова<br><span>ф.-м.и.к., доцент</span></p>
   </div><div class="cv-art" aria-hidden="true"><div class="cv-win"><div class="cv-dots"><i></i><i></i><i></i></div>
 <pre><span class="k">for</span> lesson <span class="k">in</span> course:
