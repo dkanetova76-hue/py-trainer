@@ -134,7 +134,7 @@ async function loadMine(){
   if (error){ box.innerHTML = `<p class="cl-err">${esc(AUERR(error))}</p>`; return; }
   data = data.filter(s => s.course === COURSE);
   if (!data.length){ box.innerHTML = '<p class="small">Пока ничего не сдано.</p>'; return; }
-  box.innerHTML = `<div class="tw"><table><thead><tr><th>Дата</th><th>Работа</th><th>Результат</th><th>Оценка преподавателя</th></tr></thead><tbody>${data.map(s => `<tr><td class="small">${new Date(s.created_at).toLocaleString('ru-RU', {dateStyle:'short', timeStyle:'short'})}</td><td>${s.kind === 'test' ? 'Тест: ' : 'Отчёт: '}${esc(s.title || s.ref)}</td><td>${s.kind === 'test' ? s.score + ' %' : 'заполнено ' + s.score + ' %'}</td><td>${s.teacher_grade ? '<b>' + s.teacher_grade + '</b>' : (s.kind === 'test' ? '<span class="small">авто — преподавателю проверять нечего</span>' : '<span class="small">не проверено</span>')}${s.teacher_comment ? `<br><span class="small">${esc(s.teacher_comment)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  box.innerHTML = `<div class="tw"><table><thead><tr><th>Дата</th><th>Работа</th><th>Результат</th><th>Оценка преподавателя</th></tr></thead><tbody>${data.map(s => `<tr><td class="small">${new Date(s.created_at).toLocaleString('ru-RU', {dateStyle:'short', timeStyle:'short'})}</td><td>${s.kind === 'test' ? 'Тест: ' : 'Отчёт: '}${esc(s.title || s.ref)}</td><td>${s.kind === 'test' ? s.score + ' %' : 'заполнено ' + s.score + ' %'}</td><td>${s.teacher_grade ? '<b>' + s.teacher_grade + '</b>' : '<span class="small">не проверено</span>'}${s.teacher_comment ? `<br><span class="small">${esc(s.teacher_comment)}</span>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 document.addEventListener('click', async e => {
   const a = e.target.closest('[data-auth]'); if (a){ e.preventDefault(); const m = a.dataset.auth;
@@ -170,9 +170,10 @@ const tabOf = id => /^lec/.test(id) ? 'lec1' : /^pz/.test(id) ? 'pz1' : /^test/.
 function renderTabs(id){ $('#tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab" role="tab" data-go="${k}" aria-selected="${tabOf(id) === k}">${n}</button>`).join(''); }
 const nav2 = (p, n) => `<div class="nav2">${p ? `<button class="btn" data-go="${p[0]}">← ${esc(p[1])}</button>` : '<span></span>'}${n ? `<button class="btn" data-go="${n[0]}">${esc(n[1])} →</button>` : '<span></span>'}</div>`;
 const best = id => { const a = store.get('py-t-' + id, []); return a.length ? Math.max(...a.map(x => x.pct)) : null; };
+const dl = (k, t) => `<p class="dl"><a class="btn" href="materials/${k}_ru.pdf" download>⬇ ${t}</a></p>`;
 function pgCover(){
   return `<section class="cover"><div class="cv-main">
-    <p class="cv-org">Национальная академия наук Кыргызской Республики<br>Международный университет имени К. Ш. Токтомаматова</p>
+    <p class="cv-org">Министерство просвещения Кыргызской Республики<br>Институт «Мугалимдер»</p>
     <p class="cv-kick">Электронный учебник</p>
     <h1 class="cv-title">Программирование</h1>
     <p class="cv-sub">Язык Python для переподготовки учителей информатики Кыргызской Республики</p>
@@ -194,9 +195,12 @@ function pgHome(){
   return pgCover() + `<div class="panel"><p class="lead">Электронный учебник для переподготовки учителей информатики Кыргызской Республики: 5 лекций, 2 практических занятия и зачёт. Примеры кода можно запускать и менять прямо на странице, а тесты и отчёты — сдавать преподавателю.</p>
     <p class="small">Первый запуск Python занимает несколько секунд и требует интернета. Войти можно той же учётной записью, что и в других учебниках; код группы выдаёт преподаватель.</p></div>
     <h2>Лекции</h2><div class="cards">${lec}</div><h2>Практика, тесты и зачёт</h2><div class="cards">${pz}<button class="card" data-go="tests"><b>Тесты</b><small>5 тестов к лекциям и итоговый</small></button><button class="card" data-go="exam"><b>Зачёт</b><small>порядок, критерии, варианты</small></button></div>
+    <h2>Материалы для скачивания</h2><div class="panel"><p class="small">Файлы PDF можно сохранить на телефон или компьютер и читать без интернета. Запускать код в них нельзя: для этого откройте учебник.</p>
+    <p><a class="btn pri" href="materials/course_ru.pdf" download>⬇ Весь курс одним файлом (PDF)</a></p>
+    <ul class="dl-list">${C.lectures.map(l => `<li><a href="materials/lec${l.n}_ru.pdf" download>Лекция ${l.n}. ${esc(l.title)} (PDF)</a></li>`).join('')}${C.pz.map(p => `<li><a href="materials/pz${p.n}_ru.pdf" download>Практическое занятие ${p.n}. ${esc(p.title)} (PDF)</a></li>`).join('')}<li><a href="materials/exam_ru.pdf" download>Зачёт (PDF)</a></li><li><a href="materials/test_ru.pdf" download>Итоговый тест по теории с ответами (PDF)</a></li></ul></div>
     <h2>О курсе</h2><div class="panel"><button class="linkbtn" data-go="passport">Паспорт курса</button> · <button class="linkbtn" data-go="plan">Тематический план</button></div>`;
 }
-function pgDoc(title, html, p, n){ return `<div class="panel"><h2>${esc(title)}</h2>${html}</div>${nav2(p, n)}`; }
+function pgDoc(title, html, p, n, k, kt){ return `<div class="panel"><h2>${esc(title)}</h2>${k ? dl(k, kt) : ''}${html}</div>${nav2(p, n)}`; }
 /* тестовые задания к лекции: самопроверка на странице (результат не отправляется) */
 function lecQ(n){
   const t = TESTS['L' + n]; if (!t) return '';
@@ -217,7 +221,7 @@ function wireLecQ(){
 }
 function pgLec(n){
   const l = C.lectures[n - 1], done = store.get('py-done', {})[n];
-  return `<div class="panel"><h2>Лекция ${n}. ${esc(l.title)}</h2>${l.html}${lecQ(n)}<p><label><input type="checkbox" id="lec-done" ${done ? 'checked' : ''}> Лекция изучена</label> · <button class="linkbtn" data-go="test/L${n}">Пройти тест к лекции</button></p></div>`
+  return `<div class="panel"><h2>Лекция ${n}. ${esc(l.title)}</h2>${dl('lec' + n, 'Скачать лекцию (PDF)')}${l.html}${lecQ(n)}<p><label><input type="checkbox" id="lec-done" ${done ? 'checked' : ''}> Лекция изучена</label> · <button class="linkbtn" data-go="test/L${n}">Пройти тест к лекции</button></p></div>`
     + nav2(n > 1 ? ['lec' + (n - 1), 'Лекция ' + (n - 1)] : null, n < 5 ? ['lec' + (n + 1), 'Лекция ' + (n + 1)] : ['pz1', 'Практическое занятие 1']);
 }
 /* практические занятия: условия + форма отчёта */
@@ -227,7 +231,7 @@ function pgPz(n){
   const p = C.pz[n - 1], R = REP.get(n);
   const forms = p.tasks.map(t => `<div class="rt" data-task="${t.id}"><div class="hd">${esc(t.id)}. ${esc(t.t.slice(0, 120))}</div><textarea class="src" spellcheck="false" placeholder="# Ваша программа">${esc((R[t.id] || {}).code || '')}</textarea>
     <div class="bar"><button class="run" type="button">▶ Запустить</button></div><pre class="out">${esc((R[t.id] || {}).out || '')}</pre></div>`).join('');
-  return `<div class="panel"><h2>Практическое занятие ${n}. ${esc(p.title)}</h2>${p.html}</div>
+  return `<div class="panel"><h2>Практическое занятие ${n}. ${esc(p.title)}</h2>${dl('pz' + n, 'Скачать занятие (PDF)')}${p.html}</div>
     <div class="panel" id="rep"><h2>Отчёт: решения</h2><p class="small">Пишите решение в поле каждой задачи и запускайте. Решения сохраняются на этом устройстве. Когда готовы, нажмите «Сдать преподавателю».</p>${forms}
     <p><button class="btn pri" id="r-send">Сдать преподавателю</button> <span class="small" id="r-st"></span></p></div>`
     + nav2(n === 1 ? ['lec3', 'Лекция 3'] : ['lec5', 'Лекция 5'], n === 1 ? ['lec4', 'Лекция 4'] : ['tests', 'Тесты']);
@@ -264,7 +268,7 @@ const rng = seed => { let s = seed >>> 0; return () => (s = (s * 1664525 + 10139
 function pgTests(){
   const li = TEST_ORDER.map(id => { const t = TESTS[id], a = store.get('py-t-' + id, []);
     return `<li><button class="card" data-go="test/${id}" style="width:100%"><b>${esc(t.title)}</b><small>${t.items.length} заданий${a.length ? ` · попыток ${a.length} · лучший ${Math.max(...a.map(x => x.pct))} %` : ''}</small></button></li>`; }).join('');
-  return `<div class="panel"><h2>Тесты</h2><p class="small">Тест можно пройти несколько раз. Результат уходит преподавателю, если вы вошли в учётную запись. Баллы начисляются автоматически, шкала: от 85 % — 5, от 70 % — 4, от 55 % — 3 (условная).</p><ul style="list-style:none;padding:0;display:grid;gap:10px">${li}</ul></div>`;
+  return `<div class="panel"><h2>Тесты</h2>${dl('test', 'Скачать итоговый тест с ответами (PDF)')}<p class="small">Тест можно пройти несколько раз. Результат уходит преподавателю, если вы вошли в учётную запись. Баллы начисляются автоматически, шкала: от 85 % — 5, от 70 % — 4, от 55 % — 3 (условная).</p><ul style="list-style:none;padding:0;display:grid;gap:10px">${li}</ul></div>`;
 }
 function pgTest(id){
   const t = TESTS[id]; if (!t) return '<p>Тест не найден.</p>';
@@ -303,14 +307,14 @@ function route(){
   const id = location.hash.slice(1) || 'home'; curTab = id; renderTabs(id); const m = $('#main'); let h = '';
   const mm = /^lec(\d)$/.exec(id), pz = /^pz(\d)$/.exec(id), tt = /^test\/(\w+)$/.exec(id);
   if (id === 'home') h = pgHome();
-  else if (id === 'passport') h = pgDoc('Паспорт курса', C.passport, null, ['plan', 'Тематический план']);
-  else if (id === 'plan') h = pgDoc('Тематический план', C.plan, ['passport', 'Паспорт курса'], ['lec1', 'Лекция 1']);
+  else if (id === 'passport') h = pgDoc('Паспорт курса', C.passport, null, ['plan', 'Тематический план'], 'course', 'Скачать весь курс (PDF)');
+  else if (id === 'plan') h = pgDoc('Тематический план', C.plan, ['passport', 'Паспорт курса'], ['lec1', 'Лекция 1'], 'course', 'Скачать весь курс (PDF)');
   else if (mm && C.lectures[+mm[1] - 1]) h = pgLec(+mm[1]);
   else if (pz && C.pz[+pz[1] - 1]) h = pgPz(+pz[1]);
   else if (id === 'tests') h = pgTests();
   else if (tt) h = pgTest(tt[1]);
-  else if (id === 'exam') h = pgDoc('Зачёт', C.exam, ['tests', 'Тесты'], ['refs', 'Литература']);
-  else if (id === 'refs') h = pgDoc('Литература и ресурсы', C.refs, ['exam', 'Зачёт'], null);
+  else if (id === 'exam') h = pgDoc('Зачёт', C.exam, ['tests', 'Тесты'], ['refs', 'Литература'], 'exam', 'Скачать зачёт (PDF)');
+  else if (id === 'refs') h = pgDoc('Литература и ресурсы', C.refs, ['exam', 'Зачёт'], null, 'course', 'Скачать весь курс (PDF)');
   else h = pgHome();
   m.innerHTML = h; document.body.classList.toggle('is-cover', !!m.querySelector('.cover')); wireCode(m); window.scrollTo(0, 0);
   if (mm){ wireLecQ(); if (ME && sessOnce('py-lec-' + mm[1])) cloudEv('lecture', mm[1]); const cb = $('#lec-done'); if (cb) cb.onchange = () => { const d = store.get('py-done', {}); d[mm[1]] = cb.checked; store.set('py-done', d); if (cb.checked) cloudEv('lecture_done', mm[1]); }; }
